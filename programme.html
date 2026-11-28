@@ -300,7 +300,7 @@ async function submitForm(e,formId,kind,addAction,updateAction){
  const idKey=kind==='days'?'Day ID':kind==='themes'?'Theme ID':kind==='sessions'?'Session ID':'Talk ID';
  const enteredId=String(p.id||'').trim();
  const duplicate=state[kind].find(r=>String(r[idKey]??'').trim().toLowerCase()===enteredId.toLowerCase()&&String(r[idKey]??'').trim().toLowerCase()!==String(p.originalId||'').trim().toLowerCase());
- if(duplicate){showStatus('ID '+enteredId+' already exists. Use Fetch Details to load and edit the existing record.',false);return;}
+ if(duplicate && !(kind==='themes' && !editing)){showStatus('ID '+enteredId+' already exists. Use Fetch Details to load and edit the existing record.',false);return;}
  const action=editing?updateAction:addAction;
  if(!editing)p.originalId='';
  try{
