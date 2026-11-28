@@ -66,6 +66,17 @@ main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
  .toolbar,.day-tabs,.status,.footer .no-print{display:none!important}
  .session{break-inside:avoid;box-shadow:none}
 }
+
+@media screen{
+ .session.is-ongoing{background:#e8f5e9;border-color:#65a978}
+ .session.is-completed{background:#f0f1f3;opacity:.65}
+ .talk.is-ongoing{background:#d5efdc;border-radius:6px}
+ .talk.is-completed{opacity:.65}
+ .live-state{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;margin-bottom:5px;color:#198754}
+ .is-completed>.session-content>.live-state,.is-completed>.live-state{color:#5d6b80}
+ .live-state:empty{display:none}
+}
+@media print{.live-state{display:none}}
 </style>
 </head>
 <body>
@@ -142,6 +153,31 @@ function timeSort(v){
  if(amp==="PM"&&h<12)h+=12;if(amp==="AM"&&h===12)h=0;
  return h*60+Number(m[2]);
 }
+// Live programme status: conference times are always Indian Standard Time.
+function eventTimestamp(date,value){
+ const d=normDate(date),m=String(value||"").trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!m)return NaN;
+ let h=Number(m[1]),min=Number(m[2]),sec=Number(m[3]||0),amp=(m[4]||"").toUpperCase();
+ if(min>59||sec>59||(amp?(h<1||h>12):h>23))return NaN;
+ if(amp)h=h%12+(amp==="PM"?12:0);
+ return Date.parse(d+"T"+String(h).padStart(2,"0")+":"+m[2]+":"+String(sec).padStart(2,"0")+"+05:30");
+}
+function liveAttributes(date,start,end){
+ const a=eventTimestamp(date,start),b=eventTimestamp(date,end);
+ return Number.isFinite(a)&&Number.isFinite(b)&&b>a?' data-live-start="'+a+'" data-live-end="'+b+'"':"";
+}
+function updateLiveProgramme(){
+ const now=Date.now();
+ $("programme").querySelectorAll("[data-live-start][data-live-end]").forEach(el=>{
+  const a=Number(el.dataset.liveStart),b=Number(el.dataset.liveEnd);
+  const ongoing=now>=a&&now<b,completed=now>=b;
+  el.classList.toggle("is-ongoing",ongoing);
+  el.classList.toggle("is-completed",completed);
+  const label=el.querySelector(el.classList.contains("session")?".session-content > .live-state":":scope > .live-state");
+  const text=ongoing?"● ONGOING":completed?"COMPLETED":"";
+  if(label&&label.textContent!==text)label.textContent=text;
+ });
+}
 function setStatus(message,error=false){$("status").textContent=message;$("status").className="status"+(error?" error":"");}
 function loadProgramme(){
  setStatus("Loading the latest conference programme…");
@@ -195,14 +231,14 @@ function render(){
   const category=String(s["Session Category"]||"Session");
   const talks=s._talks.filter(t=>!q||JSON.stringify(t).toLowerCase().includes(q)||JSON.stringify(s).toLowerCase().includes(q));
   const start=timeValue(s["Start Time"]),end=timeValue(s["End Time"]);
-  out+='<article class="session"><div class="time">'+esc(start||"Time TBA")+(end?'<span class="to">to '+esc(end)+'</span>':'')+'</div><div class="session-content"><span class="pill">'+esc(category)+'</span><h4>'+esc(s["Session Title"]||category)+'</h4><div class="meta">';
+  out+='<article class="session"'+liveAttributes(day.Date,s["Start Time"],s["End Time"])+'><div class="time">'+esc(start||"Time TBA")+(end?'<span class="to">to '+esc(end)+'</span>':'')+'</div><div class="session-content"><span class="live-state"></span><span class="pill">'+esc(category)+'</span><h4>'+esc(s["Session Title"]||category)+'</h4><div class="meta">';
   if(s.Venue)out+='<span>📍 '+esc(s.Venue)+'</span>';
   if(s["Session Chair"])out+='<span>Chair: '+esc(s["Session Chair"])+(s["Chair Affiliation"]?' · '+esc(s["Chair Affiliation"]):'')+'</span>';
   out+='</div>';
   if(talks.length){
    out+='<div class="talks">';
    talks.forEach(t=>{
-    out+='<div class="talk">';
+    out+='<div class="talk"'+liveAttributes(day.Date,t["Start Time"],t["End Time"])+'><span class="live-state"></span>';
     const ts=timeValue(t["Start Time"]),te=timeValue(t["End Time"]);
     if(ts||te)out+='<div class="speaker">'+esc(ts)+(te?' – '+esc(te):'')+'</div>';
     out+='<div class="talk-title">'+esc(t["Talk Title"]||"Presentation")+'</div>';
@@ -215,11 +251,12 @@ function render(){
   }
   out+='</div></article>';
  });
- out+='</div>';$("programme").innerHTML=out;
+ out+='</div>';$("programme").innerHTML=out;updateLiveProgramme();
 }
 $("search").addEventListener("input",e=>{state.search=e.target.value;render();});
 $("categoryFilter").addEventListener("change",e=>{state.category=e.target.value;render();});
 $("printBtn").addEventListener("click",()=>window.print());
+setInterval(updateLiveProgramme,1000);
 loadProgramme();
 </script>
 </body>
