@@ -193,8 +193,7 @@ function loadProgramme(){
    setStatus(
   "Programme Length: " +
   state.days.length + " Days, " +
-  state.sessions.length + " Sessions and " +
-  state.talks.length + " Talks."
+  state.talks.length + " Technical Talks."
   );
  })
  .catch(e=>setStatus(e.message||"Unable to load the programme.",true));
