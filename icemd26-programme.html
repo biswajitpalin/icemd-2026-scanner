@@ -15,6 +15,35 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
 .hero-sub{text-align:center;margin:5px 0 0;color:#e4edf8}
 .hero h2{text-align:center;font-size:clamp(24px,3vw,34px);margin:24px 0 4px}
 .hero p{margin:0;text-align:center}
+ .hero-links{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-top:15px;
+}
+
+.hero-links a{
+  color:#fff;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:600;
+  padding:8px 18px;
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:6px;
+  background:rgba(255,255,255,.10);
+  transition:all .2s ease;
+}
+
+.hero-links a:hover{
+  background:#fff;
+  color:#17365d;
+}
+
+@media print{
+  .hero-links{display:none}
+}
 main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
 .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
 .toolbar input,.toolbar select{min-height:46px;border:1px solid #ccd6e4;border-radius:10px;background:#fff;padding:10px 13px;font:inherit;color:var(--text)}
@@ -85,6 +114,10 @@ main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
     <p class="brand">ICEMD-2026</p>
     <p class="hero-sub">IIT Jodhpur, India · 21–23 December 2026</p>
     <h2>Conference Programme</h2>
+   <div class="hero-links">
+  <a href="https://events.iitj.ac.in/icemd/index.html" target="_blank" rel="noopener noreferrer">Conference Website</a>
+  <a href="https://www.google.com/" target="_blank" rel="noopener noreferrer">Conference Booklets</a>
+</div>
   </div>
 </header>
 <main>
