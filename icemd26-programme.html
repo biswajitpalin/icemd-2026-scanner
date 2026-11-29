@@ -88,6 +88,12 @@ main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
 .no-results{background:#fff;border:1px dashed #cbd5e1;border-radius:12px;padding:28px;text-align:center;color:var(--muted)}
 .footer{text-align:center;color:var(--muted);font-size:13px;margin-top:28px}
 .loading{opacity:.75}
+ mark.search-highlight{
+  background:#ffeb3b;
+  color:#000;
+  border-radius:3px;
+  padding:1px 2px;
+}
 @media(max-width:700px){
  main{padding:17px 12px 34px}
  .hero{padding:12px 16px;text-align:center}
@@ -282,6 +288,51 @@ function renderTabs(){
  }).join("");
  $("dayTabs").querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{state.selectedDay=b.dataset.day;render();}));
 }
+ function highlightSearch(){
+ const q=state.search.trim();
+ if(!q)return;
+
+ const regex=new RegExp(
+  q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"
+ );
+
+ const walker=document.createTreeWalker(
+  $("programme"),NodeFilter.SHOW_TEXT
+ );
+
+ const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+
+ nodes.forEach(node=>{
+  const text=node.nodeValue;
+  regex.lastIndex=0;
+  if(!regex.test(text))return;
+
+  regex.lastIndex=0;
+  const fragment=document.createDocumentFragment();
+  let last=0;
+
+  text.replace(regex,(match,index)=>{
+   fragment.appendChild(
+    document.createTextNode(text.slice(last,index))
+   );
+
+   const mark=document.createElement("mark");
+   mark.className="search-highlight";
+   mark.textContent=match;
+   fragment.appendChild(mark);
+
+   last=index+match.length;
+   return match;
+  });
+
+  fragment.appendChild(
+   document.createTextNode(text.slice(last))
+  );
+
+  node.replaceWith(fragment);
+ });
+}
 function render(){
  renderTabs();
  const day=state.days.find(d=>String(d["Day ID"])===state.selectedDay);
@@ -321,7 +372,7 @@ function render(){
   }
   out+='</div></article>';
  });
- out+='</div>';$("programme").innerHTML=out;updateLiveProgramme();
+ out+='</div>';$("programme").innerHTML=out;updateLiveProgramme();highlightSearch();
 }
 $("search").addEventListener("input",e=>{state.search=e.target.value;render();});
 $("categoryFilter").addEventListener("change",e=>{state.category=e.target.value;render();});
