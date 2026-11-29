@@ -42,7 +42,18 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica
 }
 
 @media print{
-  .hero-links{display:none}
+  .hero-links{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:6px;
+  }
+  .hero-links a{
+    color:#fff;
+    font-size:12px;
+    padding:4px 10px;
+    text-decoration:underline;
+  }
 }
 main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
 .toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
@@ -131,7 +142,7 @@ main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
   <div id="status" class="status" role="status">Loading the latest conference programme…</div>
   <nav id="dayTabs" class="day-tabs" aria-label="Conference days"></nav>
   <section id="programme" aria-live="polite"><div class="no-results loading">Loading sessions and speaker details…</div></section>
-  <div class="footer">ICEMD-2026 · IIT Jodhpur · Programme information is subject to updates by the organisers.</div>
+  <div class="footer">ICEMD-2026 · IIT Jodhpur · Programme information is subject to updates by the organisers. Last updated on 28 Nov 2026.</div>
 </main>
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxD0VHRLp17LUYiPlYzxPRWwsZUagkVZycolhHfn6Nyt6XN-N2bQD0_uekzWlZc3iOgrA/exec";
