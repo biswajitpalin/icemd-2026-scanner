@@ -258,6 +258,43 @@ main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
   margin:0 !important;
   padding:0 !important;
 }
+ /* Live conference day highlighting */
+@media screen{
+
+  .day-tab.is-ongoing{
+    background:#e8f5e9;
+    border-color:#65a978;
+    color:#198754;
+  }
+
+  .day-tab.is-completed{
+    background:#e5e7eb;
+    border-color:#cbd5e1;
+    color:#788392;
+  }
+
+  .day-tab.is-upcoming{
+    background:#fff;
+    color:#17365d;
+  }
+
+  .day-tab[aria-selected="true"]{
+    box-shadow:inset 0 0 0 2px #17365d;
+  }
+
+  .day-live-state{
+    display:block;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.04em;
+    margin-top:4px;
+  }
+
+  .day-live-state:empty{
+    display:none;
+  }
+
+}
 </style>
 </head>
 <body>
@@ -412,12 +449,68 @@ function buildCategoryFilter(){
  sel.innerHTML='<option value="">All session categories</option>'+cats.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
  if(cats.includes(previous))sel.value=previous;else state.category="";
 }
+function updateLiveDays(){
+
+  const today=new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Kolkata",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).format(new Date());
+
+  $("dayTabs").querySelectorAll("[data-date]").forEach(el=>{
+
+    const date=el.dataset.date;
+
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+
+    const ongoing=date===today;
+    const completed=date<today;
+    const upcoming=date>today;
+
+    el.classList.toggle("is-ongoing",ongoing);
+    el.classList.toggle("is-completed",completed);
+    el.classList.toggle("is-upcoming",upcoming);
+
+    const label=el.querySelector(".day-live-state");
+
+    if(label){
+      label.textContent=ongoing?"● ONGOING":
+                        completed?"COMPLETED":"";
+    }
+
+  });
+
+}
 function renderTabs(){
- $("dayTabs").innerHTML=state.days.map(d=>{
-  const id=String(d["Day ID"]),sel=id===state.selectedDay;
-  return '<button class="day-tab" type="button" data-day="'+esc(id)+'" aria-selected="'+(sel?"true":"false")+'"><span>Day '+esc(d["Day Number"])+'</span><br><small>'+esc(displayDate(d.Date))+'</small></button>';
- }).join("");
- $("dayTabs").querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{state.selectedDay=b.dataset.day;render();}));
+
+  $("dayTabs").innerHTML=state.days.map(d=>{
+
+    const id=String(d["Day ID"]);
+    const sel=id===state.selectedDay;
+
+    return '<button class="day-tab" type="button"'+
+      ' data-day="'+esc(id)+'"'+
+      ' data-date="'+esc(normDate(d.Date))+'"'+
+      ' aria-selected="'+(sel?"true":"false")+'">'+
+      '<span>Day '+esc(d["Day Number"])+'</span><br>'+
+      '<small>'+esc(displayDate(d.Date))+'</small>'+
+      '<span class="day-live-state"></span>'+
+      '</button>';
+
+  }).join("");
+
+  $("dayTabs").querySelectorAll("[data-day]").forEach(b=>{
+
+    b.addEventListener("click",()=>{
+      state.selectedDay=b.dataset.day;
+      render();
+    });
+
+  });
+
+  updateLiveDays();
+
 }
  function highlightSearch(){
  const q=state.search.trim();
@@ -508,7 +601,11 @@ function render(){
 $("search").addEventListener("input",e=>{state.search=e.target.value;render();});
 $("categoryFilter").addEventListener("change",e=>{state.category=e.target.value;render();});
 $("printBtn").addEventListener("click",()=>window.print());
-setInterval(updateLiveProgramme,1000);
+setInterval(()=>{
+  updateLiveProgramme();
+  updateLiveDays();
+},1000);
+
 loadProgramme();
 </script>
 </body>
