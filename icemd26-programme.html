@@ -167,7 +167,42 @@ main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
  .session{grid-template-columns:1fr;gap:9px;padding:16px}
  .time{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
  .time .to{display:inline}
- .toolbar>*{width:100%;flex:1 1 100%}
+.toolbar{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:5px;
+  margin-bottom:10px;
+}
+
+.toolbar input{
+  flex:1 1 45%;
+  width:0;
+  min-width:0;
+  min-height:36px;
+  font-size:11px;
+  padding:6px 8px;
+  border-radius:6px;
+}
+
+.toolbar select{
+  flex:1 1 30%;
+  width:0;
+  min-width:0;
+  min-height:36px;
+  font-size:11px;
+  padding:6px;
+  border-radius:6px;
+}
+
+.toolbar .btn{
+  flex:0 0 auto;
+  min-height:36px;
+  font-size:10px;
+  padding:6px 8px;
+  border-radius:6px;
+  white-space:nowrap;
+}
  .day-tab{flex:1 1 calc(33.33% - 8px);padding:10px 8px}
  .session h4{font-size:19px}
 
