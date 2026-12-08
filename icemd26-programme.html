@@ -295,6 +295,17 @@ main{width:min(1240px,100%);margin:0 auto;padding:24px 20px 48px}
   }
 
 }
+ .day-tab.is-upcoming .day-live-state{
+  color:#17365d;
+}
+
+.day-tab.is-ongoing .day-live-state{
+  color:#198754;
+}
+
+.day-tab.is-completed .day-live-state{
+  color:#788392;
+}
 </style>
 </head>
 <body>
@@ -476,7 +487,7 @@ function updateLiveDays(){
 
     if(label){
       label.textContent=ongoing?"● ONGOING":
-                        completed?"COMPLETED":"";
+                        completed?"COMPLETED":"UPCOMING";
     }
 
   });
